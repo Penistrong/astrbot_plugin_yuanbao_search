@@ -1,0 +1,1 @@
+# 本插件仅使用 Python 标准库（hmac / hashlib / json / datetime）及 AstrBot 内置依赖（aiohttp / pydantic），无需额外安装第三方依赖。

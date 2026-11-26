@@ -1,0 +1,20 @@
+name: astrbot_plugin_yuanbao_search
+display_name: 腾讯云元宝搜索
+short_desc: 基于腾讯云元宝搜索（SearchPro）的独立联网搜索插件，零侵入扩展 AstrBot 联网搜索能力
+desc: 为 AstrBot 提供腾讯云元宝搜索（Tencent Yuanbao Search / wsa SearchPro）独立联网搜索工具，无需修改 AstrBot 核心源码。采用原生异步 TC3-HMAC-SHA256 签名（零额外第三方依赖），支持多密钥轮询与自动故障转移、极速/标准/旗舰版参数自适应、时效/垂直领域/指定与排除域名过滤、模型友好摘要与附件子链、按会话 UMO 精细路由控制及管理员测试指令。
+version: 1.0.0
+author: Penistrong
+license: MIT
+repo: https://github.com/Penistrong/astrbot_plugin_yuanbao_search
+astrbot_version: ">=4.16.0,<5"
+help: |
+  管理员指令：
+  /yuanbao status - 查看插件启用状态、脱敏密钥数量、版本适配与会话路由配置
+  /yuanbao test <关键词> - 发起一次实时元宝搜索测试并返回前几条结果与 RequestId
+tags:
+  - 网页搜索
+  - 联网搜索
+  - 腾讯云
+  - 元宝搜索
+  - SearchPro
+  - 工具

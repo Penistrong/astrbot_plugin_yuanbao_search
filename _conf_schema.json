@@ -1,0 +1,200 @@
+{
+  "enable": {
+    "description": "启用腾讯云元宝搜索",
+    "type": "bool",
+    "hint": "关闭后不再向大模型暴露元宝搜索工具。",
+    "default": true,
+    "obvious_hint": true
+  },
+  "secret_id": {
+    "description": "腾讯云 SecretId",
+    "type": "string",
+    "secret": true,
+    "hint": "在腾讯云访问管理（CAM）API 密钥管理页获取，并确保账号已开通「元宝搜索（wsa）」服务。",
+    "obvious_hint": true,
+    "default": ""
+  },
+  "secret_key": {
+    "description": "腾讯云 SecretKey",
+    "type": "string",
+    "secret": true,
+    "hint": "与 SecretId 配对的 SecretKey，用于 TC3-HMAC-SHA256 签名鉴权。",
+    "default": ""
+  },
+  "extra_credentials": {
+    "description": "备用密钥组（多密钥轮询与故障转移）",
+    "type": "template_list",
+    "hint": "可选。配置后将与主密钥一起按轮询策略分发请求，遇到鉴权失败、限流或额度不足时自动切换下一组密钥重试。",
+    "default": [],
+    "templates": {
+      "credential": {
+        "name": "腾讯云密钥组",
+        "hint": "填写一组腾讯云 API SecretId / SecretKey（可选填临时凭证 Token）。",
+        "display_item": "name",
+        "hide_hint_in_list": true,
+        "items": {
+          "name": {
+            "description": "备注名称",
+            "type": "string",
+            "default": ""
+          },
+          "secret_id": {
+            "description": "SecretId",
+            "type": "string",
+            "secret": true,
+            "default": ""
+          },
+          "secret_key": {
+            "description": "SecretKey",
+            "type": "string",
+            "secret": true,
+            "default": ""
+          },
+          "token": {
+            "description": "临时安全令牌 Token（可选）",
+            "type": "string",
+            "secret": true,
+            "hint": "使用 STS 临时密钥时填写，普通永久密钥请留空。",
+            "default": ""
+          }
+        }
+      }
+    }
+  },
+  "edition": {
+    "description": "元宝搜索服务版本",
+    "type": "string",
+    "options": ["auto", "lite", "standard", "flagship"],
+    "labels": [
+      "自动适配（推荐）",
+      "极速版 (lite)",
+      "标准版 (standard)",
+      "旗舰版 (flagship)"
+    ],
+    "subtitles": [
+      "根据首次响应自动识别版本并裁剪不支持的参数",
+      "自动省略 Mode / Cnt / Industry / Switch / Deeplinks",
+      "自动省略旗舰版专有参数 Switch / Deeplinks",
+      "支持全部高级参数（含模型友好摘要与附件子链）"
+    ],
+    "hint": "极速版不支持 Mode/Cnt/Industry 等参数，旗舰版支持 Switch=open_summary 与 Deeplinks。选择「自动适配」会在收到响应后自动记住账号版本。",
+    "default": "auto"
+  },
+  "default_mode": {
+    "description": "默认搜索信源模式 (Mode)",
+    "type": "string",
+    "options": ["0", "1", "2"],
+    "labels": [
+      "0 - 公开网页信源",
+      "1 - 优质权威垂直信源",
+      "2 - 混合结果（推荐）"
+    ],
+    "subtitles": [
+      "公开网页自然结果（旗舰版额外附带优质垂直信源）",
+      "仅返回优质权威垂直信源结果",
+      "公开网页与权威垂直信源混合返回"
+    ],
+    "hint": "当大模型未指定 mode 参数时生效；极速版会自动忽略此参数。",
+    "default": "2"
+  },
+  "default_cnt": {
+    "description": "默认返回结果条数 (Cnt)",
+    "type": "string",
+    "options": ["10", "20", "30", "40", "50"],
+    "hint": "元宝搜索 API 支持 10/20/30/40/50 档位；极速版会自动忽略此参数。",
+    "default": "10"
+  },
+  "default_max_results": {
+    "description": "默认回传给大模型的最大条数",
+    "type": "int",
+    "slider": {
+      "min": 1,
+      "max": 30,
+      "step": 1
+    },
+    "hint": "当大模型未指定 max_results 时，最多截断返回前 N 条结果，控制上下文开销。",
+    "default": 8
+  },
+  "max_snippet_chars": {
+    "description": "单条摘要最大字符数",
+    "type": "int",
+    "slider": {
+      "min": 100,
+      "max": 4000,
+      "step": 100
+    },
+    "hint": "限制单条搜索结果摘要长度，避免过长网页摘要挤占模型上下文。",
+    "default": 600
+  },
+  "enable_open_summary": {
+    "description": "默认启用模型友好摘要 (open_summary)",
+    "type": "bool",
+    "hint": "传入 Switch=open_summary，将 passage 升级为模型提炼摘要（仅旗舰版支持）。",
+    "default": false
+  },
+  "enable_deeplinks": {
+    "description": "默认返回附件子链 (Deeplinks)",
+    "type": "bool",
+    "hint": "返回单条结果的附件子链标题与 URL（仅旗舰版支持）。",
+    "default": false
+  },
+  "include_pics": {
+    "description": "在结果中包含文章配图信息",
+    "type": "bool",
+    "hint": "开启后会附带每条结果中的图片描述与源图 URL（极速版不返回图片）。",
+    "default": false
+  },
+  "tool_name": {
+    "description": "LLM 工具名称",
+    "type": "string",
+    "hint": "注册给大模型调用的工具名，默认 web_search_yuanbao；修改后需重载插件生效。",
+    "default": "web_search_yuanbao"
+  },
+  "override_builtin_web_search": {
+    "description": "自动屏蔽 AstrBot 内置网页搜索工具",
+    "type": "bool",
+    "hint": "开启后，在本插件生效的会话中会自动从当次请求移除内置的 web_search_* 工具，避免模型在多个搜索工具间混淆。",
+    "default": false
+  },
+  "session_filter_mode": {
+    "description": "会话生效范围",
+    "type": "string",
+    "options": ["all", "whitelist", "blacklist"],
+    "labels": [
+      "全部会话生效",
+      "仅白名单会话生效",
+      "黑名单会话禁用"
+    ],
+    "hint": "通过 on_llm_request 钩子按会话 UMO 精细控制元宝搜索工具是否挂载给大模型。",
+    "default": "all"
+  },
+  "session_umos": {
+    "description": "会话 UMO 名单",
+    "type": "list",
+    "_special": "umo",
+    "hint": "当会话生效范围设为「白名单」或「黑名单」时生效，可在弹窗中选择会话来源，也支持通配符（例如 SnowLuma:*:*）。",
+    "default": []
+  },
+  "endpoint": {
+    "description": "腾讯云 API 接口域名",
+    "type": "string",
+    "hint": "默认 wsa.tencentcloudapi.com，一般无需修改。",
+    "default": "wsa.tencentcloudapi.com"
+  },
+  "timeout_seconds": {
+    "description": "请求超时时间（秒）",
+    "type": "int",
+    "slider": {
+      "min": 5,
+      "max": 120,
+      "step": 5
+    },
+    "default": 20
+  },
+  "proxy": {
+    "description": "HTTP 代理地址（可选）",
+    "type": "string",
+    "hint": "留空则自动沿用系统代理环境变量（HTTP_PROXY / HTTPS_PROXY）。",
+    "default": ""
+  }
+}
